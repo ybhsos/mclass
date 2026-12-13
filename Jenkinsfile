@@ -15,6 +15,8 @@ pipeline {
         REMOTE_HOST = "54.116.159.87" // Spring 서버 IP 주소
 
         REMOTE_DIR = "/home/ec2-user/deploy" // Spring 서버 배포 경로 
+        SSH_CREDENTIALS_ID = "c7d319a1-b3ee-4495-b2f0-dcda89479948" // Jenkins에 등록
+
     }
 
     stages {
@@ -36,6 +38,16 @@ pipeline {
             steps {
                 // 빌드된 JAR 파일을 지정된 이름으로 복사
                 sh 'cp target/demo-0.0.1-SNAPSHOT.jar ${JAR_FILE_NAME}'
+            }
+        }
+
+        stage('Copy to Remote Server') {
+            steps {
+                // SSH를 통해 원격 서버로 JAR 파일 전송
+                sshagent(credentials: [env.SSH_CREDENTIALS_ID]) {
+                    sh "scp -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null ${REMOTE_USER}@${REMOTE_HOST} \"mkdir -p ${REMOTE_DIR}\""
+                    sh "scp -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null ${JAR_FILE_NAME} Dockerfile ${REMOTE_USER}@${REMOTE_HOST}:${REMOTE_DIR}/"
+                }
             }
         }
     }
