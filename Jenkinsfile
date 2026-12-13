@@ -13,6 +13,8 @@ pipeline {
         
         REMOTE_USER = "ec2-user" // Spring 서버 사용자 이름
         REMOTE_HOST = "54.116.159.87" // Spring 서버 IP 주소
+
+        REMOTE_DIR = "/home/ec2-user/deploy" // Spring 서버 배포 경로 
     }
 
     stages {
@@ -20,6 +22,20 @@ pipeline {
             steps {
                 // Jenkins가 연결된 Git 저장소에서 최신 코드 체크아웃
                 checkout scm
+            }
+        }
+
+        stage('maven Build') {
+            steps {
+                // Maven 빌드 실행
+                sh 'mvn clean package -DskipTests'
+            }
+        }
+
+        stage('Prepare Jar') {
+            steps {
+                // 빌드된 JAR 파일을 지정된 이름으로 복사
+                sh 'cp target/demo-0.0.1-SNAPSHOT.jar ${JAR_FILE_NAME}'
             }
         }
     }
